@@ -1,0 +1,31 @@
+[package]
+name = "mail-gateway"
+version = "0.1.0"
+edition = "2024"
+description = "Tiny self-hosted Rust mail gateway with Axum, SQLite durable outbox, and pluggable providers"
+
+# Single-file binary layout
+[[bin]]
+name = "mail-gateway"
+path = "main.rs"
+
+[dependencies]
+async-trait = "0.1"
+axum = "0.8"
+base64 = "0.23"
+hex = "0.4"
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+reqwest = { version = "0.13", features = ["json"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+toml = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

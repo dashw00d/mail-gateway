@@ -1,0 +1,59 @@
+# Self-hosted Rust mail gateway configuration.
+# Any secret field starting with "env:" is resolved from that environment variable at startup.
+
+bind = "127.0.0.1:8080"
+db_path = "mail-gateway.db"
+max_attempts = 8
+base_backoff_secs = 5
+max_backoff_secs = 3600
+lock_timeout_secs = 120
+poll_interval_ms = 1000
+
+# ---------- Apps (Bearer auth, sender domain allowlist, rate limit, default routing) ----------
+
+[[apps]]
+id = "portfolio"
+# Generate with: cargo run -- --hash-key "mg_live_your_secret_token"
+api_key_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+allowed_from_domains = ["example.com", "alerts.example.com"]
+rate_limit_per_min = 60
+default_provider = "cloudflare"
+fallback_provider = "resend"
+
+[[apps]]
+id = "billing"
+api_key_sha256 = "env:BILLING_APP_KEY_SHA256"
+allowed_from_domains = ["billing.example.com"]
+rate_limit_per_min = 120
+default_provider = "postmark"
+fallback_provider = "smtp_backup"
+
+# ---------- Optional per-from-domain routing overrides ----------
+
+[domain_routes."alerts.example.com"]
+provider = "postmark"
+fallback = "smtp_backup"
+
+# ---------- Providers (cloudflare | resend | postmark | smtp) ----------
+
+[providers.cloudflare]
+type = "cloudflare"
+account_id = "env:CF_ACCOUNT_ID"
+api_token = "env:CF_EMAIL_TOKEN"
+
+[providers.resend]
+type = "resend"
+api_key = "env:RESEND_API_KEY"
+
+[providers.postmark]
+type = "postmark"
+server_token = "env:POSTMARK_SERVER_TOKEN"
+default_stream = "outbound"
+
+[providers.smtp_backup]
+type = "smtp"
+host = "smtp.example.com"
+port = 587
+username = "env:SMTP_USER"
+password = "env:SMTP_PASS"
+tls = "starttls" # starttls | implicit | none
